@@ -16,3 +16,8 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
 };
+
+// Secret JWT hanya dibaca dari environment variable. Di production, tolak secret lemah/placeholder.
+if (env.nodeEnv === 'production' && (env.jwtSecret.length < 32 || env.jwtSecret.startsWith('change_this'))) {
+  throw new Error('JWT_SECRET terlalu lemah untuk production (minimal 32 karakter, bukan placeholder).');
+}

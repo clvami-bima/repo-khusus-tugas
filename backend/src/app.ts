@@ -25,6 +25,13 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
+// Endpoint uji skenario 5xx untuk koleksi Postman. Tidak aktif di production.
+if (env.nodeEnv !== 'production') {
+  app.get('/api/debug/error', (_req, _res, next) => {
+    next(new Error('Simulasi error server (untuk pengujian 5xx)'));
+  });
+}
+
 app.use('/api/auth', authRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/hr', hrRoutes);

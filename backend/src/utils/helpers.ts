@@ -16,10 +16,11 @@ export function toDate(value: unknown): Date | undefined {
   return new Date(value as string);
 }
 
-// id dari URL harus angka bulat; selain itu ditolak dengan 400.
+// id dari URL harus bilangan bulat positif dalam rentang Int32 (tipe kolom id);
+// selain itu ditolak dengan 400.
 export function idParam(value: unknown): number {
   const id = Number(value);
-  if (!Number.isInteger(id)) throw badRequest('ID tidak valid.');
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) throw badRequest('ID tidak valid.');
   return id;
 }
 

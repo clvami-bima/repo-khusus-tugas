@@ -9,6 +9,17 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  // Error dari body parser express.json()
+  const type = (err as { type?: string } | undefined)?.type;
+  if (type === 'entity.parse.failed') {
+    res.status(400).json({ message: 'Format JSON tidak valid.' });
+    return;
+  }
+  if (type === 'entity.too.large') {
+    res.status(413).json({ message: 'Ukuran request terlalu besar.' });
+    return;
+  }
+
   console.error('[ERROR]', err);
 
   const code = (err as { code?: string } | undefined)?.code;

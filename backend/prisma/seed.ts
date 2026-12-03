@@ -15,11 +15,19 @@ const employees = [
 
 async function main() {
   await prisma.$transaction(async (tx) => {
-    const passwordHash = await bcrypt.hash('admin123', 10);
+    const adminHash = await bcrypt.hash('admin123', 10);
     await tx.user.upsert({
       where: { email: 'admin@company.com' },
       update: {},
-      create: { name: 'Admin Payroll', email: 'admin@company.com', password_hash: passwordHash, role: 'admin' },
+      create: { name: 'Admin Payroll', email: 'admin@company.com', password_hash: adminHash, role: 'admin' },
+    });
+
+    // Peran kedua untuk RBAC (M02): staff = hanya baca data karyawan.
+    const staffHash = await bcrypt.hash('staff123', 10);
+    await tx.user.upsert({
+      where: { email: 'staff@company.com' },
+      update: {},
+      create: { name: 'Staff Payroll', email: 'staff@company.com', password_hash: staffHash, role: 'staff' },
     });
 
     for (const { join_date, ...emp } of employees) {
@@ -38,7 +46,7 @@ async function main() {
     }
   });
 
-  console.log('Seed data berhasil ditambahkan (login: admin@company.com / admin123)');
+  console.log('Seed berhasil. Login admin: admin@company.com / admin123 | staff: staff@company.com / staff123');
 }
 
 main()

@@ -95,6 +95,50 @@ npm install
 npm run dev                 # jalankan di http://localhost:5173
 ```
 
+## Dokumentasi Endpoint Karyawan (M02)
+
+Semua endpoint di bawah wajib header `Authorization: Bearer <token>` (token dari `POST /api/auth/login`).
+
+| Method | Endpoint | Peran | Sukses | Error umum |
+|---|---|---|---|---|
+| GET | `/api/employees` | admin, staff | 200 | 400, 401 |
+| GET | `/api/employees/:id` | admin, staff | 200 | 400, 401, 404 |
+| POST | `/api/employees` | admin | 201 | 400, 401, 403, 409 |
+| PUT | `/api/employees/:id` | admin | 200 | 400, 401, 403, 404, 409 |
+| DELETE | `/api/employees/:id` | admin | 204 | 400, 401, 403, 404 |
+
+### Query `GET /api/employees`
+
+| Parameter | Tipe | Keterangan |
+|---|---|---|
+| `search` | string | Cari di nama, kode karyawan, dan email (tidak peka huruf besar/kecil) |
+| `department` | string | Filter persis berdasarkan departemen, mis. `?department=IT` |
+| `status` | string | Filter persis berdasarkan status, mis. `?status=active` |
+| `page` | angka >= 1 | Halaman (default 1) |
+| `limit` | angka 1-100 | Jumlah per halaman (default 10) |
+
+Contoh:
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  "http://localhost:4000/api/employees?department=IT&status=active&page=1&limit=5"
+```
+
+Respons 200:
+
+```json
+{
+  "data": [ { "id": 1, "employee_code": "EMP001", "name": "...", "department": "IT", "status": "active" } ],
+  "pagination": { "total": 1, "page": 1, "limit": 5, "totalPages": 1 }
+}
+```
+
+Respons 400 (validasi Zod gagal):
+
+```json
+{ "message": "Validasi gagal.", "errors": [ { "field": "limit", "message": "..." } ] }
+```
+
 ## Keamanan yang sudah diterapkan
 
 - Password di-hash dengan `bcryptjs` (tidak pernah disimpan plaintext).

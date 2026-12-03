@@ -899,6 +899,35 @@
                                        "listen":  "test"
                                    }
                                ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/api/employees?department=IT&status=active",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Bearer {{adminToken}}"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "28 Filter karyawan department & status (200)",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                                                                   "pm.test('Semua hasil sesuai filter', function () { pm.response.json().data.forEach(function (e) { pm.expect(e.department).to.eql('IT'); pm.expect(e.status).to.eql('active'); }); });"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
                  }
              ]
 }

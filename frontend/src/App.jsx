@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Employees from './pages/Employees';
@@ -7,7 +7,24 @@ import PayrollRun from './pages/PayrollRun';
 import Reports from './pages/Reports';
 import Leave from './pages/Leave';
 import Attendance from './pages/Attendance';
+import MasterData from './pages/MasterData';
+import MySalary from './pages/MySalary';
 import ProtectedRoute from './components/ProtectedRoute';
+import { useAuth } from './context/AuthContext';
+
+// Peran pengelola yang boleh membuka halaman manajemen.
+const MANAGERS = ['admin', 'staff', 'hr'];
+
+// Halaman utama: karyawan langsung diarahkan ke "Gaji Saya".
+function Home() {
+  const { user } = useAuth();
+  if (user?.role === 'employee') return <Navigate to="/my-salary" replace />;
+  return <Dashboard />;
+}
+
+function Managed({ children }) {
+  return <ProtectedRoute roles={MANAGERS}>{children}</ProtectedRoute>;
+}
 
 export default function App() {
   return (
@@ -18,64 +35,27 @@ export default function App() {
         path="/"
         element={
           <ProtectedRoute>
-            <Dashboard />
+            <Home />
           </ProtectedRoute>
         }
       />
 
       <Route
-        path="/employees"
+        path="/my-salary"
         element={
-          <ProtectedRoute>
-            <Employees />
+          <ProtectedRoute roles={['employee']}>
+            <MySalary />
           </ProtectedRoute>
         }
       />
 
-      <Route
-        path="/employees/:id"
-        element={
-          <ProtectedRoute>
-            <EmployeeForm />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/payroll"
-        element={
-          <ProtectedRoute>
-            <PayrollRun />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/attendance"
-        element={
-          <ProtectedRoute>
-            <Attendance />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/leave"
-        element={
-          <ProtectedRoute>
-            <Leave />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/reports"
-        element={
-          <ProtectedRoute>
-            <Reports />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/employees" element={<Managed><Employees /></Managed>} />
+      <Route path="/employees/:id" element={<Managed><EmployeeForm /></Managed>} />
+      <Route path="/payroll" element={<Managed><PayrollRun /></Managed>} />
+      <Route path="/attendance" element={<Managed><Attendance /></Managed>} />
+      <Route path="/leave" element={<Managed><Leave /></Managed>} />
+      <Route path="/reports" element={<Managed><Reports /></Managed>} />
+      <Route path="/master-data" element={<Managed><MasterData /></Managed>} />
     </Routes>
   );
 }

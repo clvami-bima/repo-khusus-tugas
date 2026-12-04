@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const icons = {
   dashboard: (
@@ -145,6 +146,15 @@ const icons = {
       <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
     </svg>
   ),
+  masterData: (
+    <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" />
+      <path d="M4 6v6a8 3 0 0 0 16 0v-6" />
+      <path d="M4 12v6a8 3 0 0 0 16 0v-6" />
+    </svg>
+  ),
 };
 
 const links = [
@@ -154,16 +164,21 @@ const links = [
   { to: '/attendance', label: 'Absensi Karyawan', icon: icons.attendance },
   { to: '/leave', label: 'Manajemen Cuti', icon: icons.leave },
   { to: '/reports', label: 'Laporan', icon: icons.reports },
+  { to: '/master-data', label: 'Data Master', icon: icons.masterData },
 ];
 
+const employeeLinks = [{ to: '/my-salary', label: 'Gaji Saya', icon: icons.payroll }];
+
 export default function Sidebar() {
+  const { user } = useAuth();
+  const visibleLinks = user?.role === 'employee' ? employeeLinks : links;
   return (
     <aside className="w-60 bg-navy-950 text-slate-300 flex flex-col shrink-0">
 
       {/* HEADER SIDEBAR */}
       <div className="px-5 py-5 border-b border-navy-800">
         <p className="text-white font-bold text-lg leading-tight">
-          Admin Payroll 
+          {user?.role === 'employee' ? 'Portal Karyawan' : 'Admin Payroll'} 
         </p>
 
         <p className="text-xs text-slate-400 mt-0.5">
@@ -173,7 +188,7 @@ export default function Sidebar() {
 
       {/* MENU */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        {links.map((link) => (
+        {visibleLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}

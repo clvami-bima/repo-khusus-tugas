@@ -47,6 +47,7 @@ export default function Topbar({ title }) {
 
           {/* Role */}
           <div className="text-right">
+              <p className="text-sm font-medium text-navy-900">{user?.name}</p>
             <p className="text-xs text-slate-400 capitalize">
               {user?.role}
             </p>

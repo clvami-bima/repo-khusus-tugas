@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const icons = {
   dashboard: (
@@ -166,14 +167,18 @@ const links = [
   { to: '/master-data', label: 'Data Master', icon: icons.masterData },
 ];
 
+const employeeLinks = [{ to: '/my-salary', label: 'Gaji Saya', icon: icons.payroll }];
+
 export default function Sidebar() {
+  const { user } = useAuth();
+  const visibleLinks = user?.role === 'employee' ? employeeLinks : links;
   return (
     <aside className="w-60 bg-navy-950 text-slate-300 flex flex-col shrink-0">
 
       {/* HEADER SIDEBAR */}
       <div className="px-5 py-5 border-b border-navy-800">
         <p className="text-white font-bold text-lg leading-tight">
-          Admin Payroll 
+          {user?.role === 'employee' ? 'Portal Karyawan' : 'Admin Payroll'} 
         </p>
 
         <p className="text-xs text-slate-400 mt-0.5">
@@ -183,7 +188,7 @@ export default function Sidebar() {
 
       {/* MENU */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        {links.map((link) => (
+        {visibleLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}

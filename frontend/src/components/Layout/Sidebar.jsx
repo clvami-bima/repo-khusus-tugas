@@ -177,12 +177,14 @@ export default function Sidebar() {
 
       {/* HEADER SIDEBAR */}
       <div className="px-5 py-5 border-b border-navy-800">
-        <p className="text-white font-bold text-lg leading-tight">
-          {user?.role === 'employee' ? 'Portal Karyawan' : 'Admin Payroll'} 
-        </p>
+        <img
+          src="/logo-payroll-admin-dark.svg"
+          alt="Payroll Admin"
+          className="h-9 w-auto"
+        />
 
-        <p className="text-xs text-slate-400 mt-0.5">
-          Manajemen Gaji Karyawan
+        <p className="text-xs text-slate-400 mt-2">
+          {user?.role === 'employee' ? 'Portal Karyawan' : 'Manajemen Gaji Karyawan'}
         </p>
       </div>
 

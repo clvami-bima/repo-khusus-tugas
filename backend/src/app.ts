@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
+import { requireAuth, requireRole } from './middleware/auth';
 import { errorHandler } from './middleware/errorHandler';
 import attendanceRoutes from './routes/attendance.routes';
 import authRoutes from './routes/auth.routes';
@@ -9,6 +10,7 @@ import departmentRoutes from './routes/department.routes';
 import employeeRoutes from './routes/employee.routes';
 import hrRoutes from './routes/hr.routes';
 import leaveRoutes from './routes/leave.routes';
+import meRoutes from './routes/me.routes';
 import payrollRoutes from './routes/payroll.routes';
 import positionRoutes from './routes/position.routes';
 import reportRoutes from './routes/report.routes';
@@ -32,17 +34,22 @@ if (env.nodeEnv !== 'production') {
   });
 }
 
+// Hanya peran pengelola yang boleh memakai API manajemen. Peran lain (mis. `employee`)
+// hanya boleh memakai /api/auth dan /api/me (data milik sendiri).
+const staffOnly = [requireAuth, requireRole('admin', 'staff', 'hr')];
+
 app.use('/api/auth', authRoutes);
-app.use('/api/employees', employeeRoutes);
-app.use('/api/hr', hrRoutes);
-app.use('/api/salary-components', salaryComponentRoutes);
-app.use('/api/payroll', payrollRoutes);
-app.use('/api/reports', reportRoutes);
-app.use('/api/departments', departmentRoutes);
-app.use('/api/positions', positionRoutes);
-app.use('/api/contracts', contractRoutes);
-app.use('/api/attendance', attendanceRoutes);
-app.use('/api/leave', leaveRoutes);
+app.use('/api/me', meRoutes);
+app.use('/api/employees', ...staffOnly, employeeRoutes);
+app.use('/api/hr', ...staffOnly, hrRoutes);
+app.use('/api/salary-components', ...staffOnly, salaryComponentRoutes);
+app.use('/api/payroll', ...staffOnly, payrollRoutes);
+app.use('/api/reports', ...staffOnly, reportRoutes);
+app.use('/api/departments', ...staffOnly, departmentRoutes);
+app.use('/api/positions', ...staffOnly, positionRoutes);
+app.use('/api/contracts', ...staffOnly, contractRoutes);
+app.use('/api/attendance', ...staffOnly, attendanceRoutes);
+app.use('/api/leave', ...staffOnly, leaveRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'Endpoint tidak ditemukan.' });

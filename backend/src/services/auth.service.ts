@@ -22,3 +22,18 @@ export async function login(email?: string, password?: string) {
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
   };
 }
+
+// Password lama yang salah memakai 400 (bukan 401), karena frontend otomatis logout pada 401.
+export async function changePassword(userId: number, currentPassword: string, newPassword: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw unauthorized('Pengguna tidak ditemukan.');
+
+  const valid = await bcrypt.compare(currentPassword, user.password_hash);
+  if (!valid) throw badRequest('Password saat ini salah.');
+  if (currentPassword === newPassword) throw badRequest('Password baru harus berbeda dari password saat ini.');
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password_hash: await bcrypt.hash(newPassword, 10) },
+  });
+}

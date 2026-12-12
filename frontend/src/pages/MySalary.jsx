@@ -211,7 +211,7 @@ export default function MySalary() {
                             <td className="py-2 pr-4">{TYPE_LABEL[c.type] || c.type}</td>
                             <td className="py-2 pr-4">{c.name}</td>
                             <td className="py-2 text-right">
-                              {c.is_percentage ? `${Number(c.amount)}%` : rupiah(c.amount)}
+                              {c.is_percentage ? `${Number(c.amount)}% = ${rupiah(Math.round((Number(c.amount) / 100) * Number(profile.base_salary)))}` : rupiah(c.amount)}
                             </td>
                           </tr>
                         ))}

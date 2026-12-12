@@ -5,7 +5,7 @@ import api from '../api/axios';
 
 const emptyForm = {
   employee_code: '', name: '', email: '', position: '', department: '',
-  join_date: '', base_salary: '', bank_account: '', status: 'active',
+  join_date: '', base_salary: '', bank_account: '', status: 'active', employee_group: 'staff',
 };
 
 function formatCurrency(v) {
@@ -60,9 +60,14 @@ export default function EmployeeForm() {
   async function handleAddComponent(e) {
     e.preventDefault();
     if (!newComponent.name || newComponent.amount === '') return;
-    const { data } = await api.post(`/salary-components/employee/${id}`, newComponent);
-    setComponents((c) => [...c, data]);
-    setNewComponent({ type: 'allowance', name: '', amount: '', is_percentage: false });
+    setError('');
+    try {
+      const { data } = await api.post(`/salary-components/employee/${id}`, newComponent);
+      setComponents((c) => [...c, data]);
+      setNewComponent({ type: 'allowance', name: '', amount: '', is_percentage: false });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menambah komponen gaji.');
+    }
   }
 
   async function handleDeleteComponent(componentId) {
@@ -84,6 +89,16 @@ export default function EmployeeForm() {
             <Field label="Gaji Pokok (Rp)" name="base_salary" type="number" min="0" value={form.base_salary} onChange={handleChange} required />
             <Field label="No. Rekening" name="bank_account" value={form.bank_account} onChange={handleChange} />
           </div>
+
+          <fieldset className="flex gap-4 text-sm text-slate-700">
+            <legend className="font-medium mb-1">Golongan</legend>
+            {[['staff', 'Staff biasa'], ['pejabat', 'Pejabat']].map(([v, label]) => (
+              <label key={v} className="flex items-center gap-1.5">
+                <input type="radio" name="employee_group" value={v} checked={form.employee_group === v} onChange={handleChange} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
 
           {!isNew && (
             <div>
@@ -120,7 +135,7 @@ export default function EmployeeForm() {
                       {c.type === 'allowance' ? '+ ' : '- '}{c.name}
                     </span>
                     <span className="text-slate-400 ml-2">
-                      {c.is_percentage ? `${c.amount}% dari gaji pokok` : formatCurrency(c.amount)}
+                      {c.is_percentage ? `${Number(c.amount)}% dari gaji pokok = ${formatCurrency(Math.round((Number(c.amount) / 100) * Number(form.base_salary || 0)))}` : formatCurrency(c.amount)}
                     </span>
                   </span>
                   <button onClick={() => handleDeleteComponent(c.id)} className="text-danger hover:underline text-xs">
@@ -156,6 +171,8 @@ export default function EmployeeForm() {
                 <input
                   type="number"
                   min="0"
+                  max={newComponent.is_percentage ? 100 : undefined}
+                  step="any"
                   value={newComponent.amount}
                   onChange={(e) => setNewComponent((f) => ({ ...f, amount: e.target.value }))}
                   className="px-3 py-2 border border-slate-300 rounded-lg text-sm w-32"

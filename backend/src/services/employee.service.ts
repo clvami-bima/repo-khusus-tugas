@@ -7,6 +7,7 @@ const NOT_FOUND = 'Karyawan tidak ditemukan.';
 
 export interface ListEmployeesQuery {
   search?: string;
+  employee_group?: string;
   department?: string;
   status?: string;
   page?: number | string;
@@ -23,6 +24,7 @@ export interface EmployeeInput {
   base_salary?: number | string;
   bank_account?: string;
   status?: string;
+  employee_group?: string;
 }
 
 export async function listEmployees(query: ListEmployeesQuery) {
@@ -38,6 +40,7 @@ export async function listEmployees(query: ListEmployeesQuery) {
     ];
   }
   if (query.department) where.department = query.department;
+  if (query.employee_group) where.employee_group = query.employee_group;
   if (query.status) where.status = query.status;
 
   const [total, data] = await Promise.all([
@@ -66,7 +69,7 @@ export async function getEmployee(id: number) {
 }
 
 export async function createEmployee(input: EmployeeInput) {
-  const { employee_code, name, email, position, department, join_date, base_salary, bank_account } = input;
+  const { employee_code, name, email, position, department, join_date, base_salary, bank_account, employee_group } = input;
 
   if (!employee_code || !name || !email || !join_date) {
     throw badRequest('Kode karyawan, nama, email, dan tanggal join wajib diisi.');
@@ -85,12 +88,13 @@ export async function createEmployee(input: EmployeeInput) {
       join_date: new Date(join_date),
       base_salary: base_salary || 0,
       bank_account,
+      employee_group,
     },
   });
 }
 
 export async function updateEmployee(id: number, input: EmployeeInput) {
-  const { name, email, position, department, join_date, base_salary, bank_account, status } = input;
+  const { name, email, position, department, join_date, base_salary, bank_account, status, employee_group } = input;
 
   return orNotFound(
     prisma.employee.update({
@@ -104,6 +108,7 @@ export async function updateEmployee(id: number, input: EmployeeInput) {
         base_salary,
         bank_account,
         status,
+        employee_group,
       }),
     }),
     NOT_FOUND

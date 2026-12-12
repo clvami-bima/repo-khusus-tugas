@@ -16,6 +16,10 @@ export async function runPayroll(req: Request, res: Response) {
   res.json(await service.runPayroll(idParam(req.params.periodId)));
 }
 
+export async function cancelPayroll(req: Request, res: Response) {
+  res.json(await service.cancelPayroll(idParam(req.params.periodId)));
+}
+
 export async function listPayrollRuns(req: Request, res: Response) {
   res.json(await service.listPayrollRuns(idParam(req.params.periodId)));
 }

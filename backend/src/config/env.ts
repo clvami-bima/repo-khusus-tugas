@@ -1,5 +1,8 @@
 import 'dotenv/config';
 
+// Tanggal absensi & jam terlambat memakai zona waktu kantor, bukan zona server.
+process.env.TZ ||= 'Asia/Jakarta';
+
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {

@@ -35,6 +35,13 @@ export async function getSalaryComponent(id: number) {
   return flatten(row);
 }
 
+// Persentase dihitung dari gaji pokok, jadi wajib di rentang 0-100.
+export function assertAmount(amount: unknown, isPercentage: boolean) {
+  const n = Number(amount);
+  if (amount === '' || !Number.isFinite(n) || n < 0) throw badRequest('Nominal komponen tidak valid.');
+  if (isPercentage && n > 100) throw badRequest('Persentase maksimal 100%. Untuk nominal Rupiah, hilangkan centang persen.');
+}
+
 export function createSalaryComponent(input: SalaryComponentInput) {
   const { employee_id, type, category, name, amount = 0, is_percentage = false } = input;
 
@@ -43,7 +50,7 @@ export function createSalaryComponent(input: SalaryComponentInput) {
     throw badRequest('Type harus allowance atau deduction.');
   }
   if (!name) throw badRequest('Nama komponen wajib diisi.');
-  if (Number(amount) < 0) throw badRequest('Nominal komponen tidak boleh negatif.');
+  assertAmount(amount, is_percentage);
 
   return prisma.salaryComponent.create({
     data: {
@@ -57,8 +64,10 @@ export function createSalaryComponent(input: SalaryComponentInput) {
   });
 }
 
-export function updateSalaryComponent(id: number, input: SalaryComponentInput) {
+export async function updateSalaryComponent(id: number, input: SalaryComponentInput) {
   const { type, category, name, amount, is_percentage } = input;
+  const current = await getSalaryComponent(id);
+  assertAmount(amount ?? current.amount, is_percentage ?? current.is_percentage);
   return orNotFound(
     prisma.salaryComponent.update({
       where: { id },

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/Layout/DashboardLayout';
 import DataTable from '../components/DataTable';
 import api from '../api/axios';
+import GroupFilter from '../components/GroupFilter';
 
 function formatCurrency(v) {
   return 'Rp ' + Number(v || 0).toLocaleString('id-ID');
@@ -14,13 +15,14 @@ export default function Employees() {
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('');
   const [status, setStatus] = useState('');
+  const [group, setGroup] = useState('');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ totalPages: 1 });
 
   function fetchEmployees() {
     setLoading(true);
     api
-      .get('/employees', { params: { search, department, status, page, limit: 10 } })
+      .get('/employees', { params: { search, department, status, employee_group: group, page, limit: 10 } })
       .then((res) => {
         setRows(res.data.data);
         setPagination(res.data.pagination);
@@ -31,7 +33,7 @@ export default function Employees() {
   useEffect(() => {
     fetchEmployees();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
+  }, [page, group]);
 
   function handleFilterSubmit(e) {
     e.preventDefault();
@@ -50,6 +52,7 @@ export default function Employees() {
     { key: 'name', header: 'Nama' },
     { key: 'department', header: 'Departemen' },
     { key: 'position', header: 'Jabatan' },
+    { key: 'employee_group', header: 'Golongan', render: (r) => (r.employee_group === 'pejabat' ? 'Pejabat' : 'Staff') },
     { key: 'base_salary', header: 'Gaji Pokok', render: (r) => formatCurrency(r.base_salary) },
     {
       key: 'status',
@@ -112,6 +115,10 @@ export default function Employees() {
         <Link to="/employees/new" className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-blue-600">
           + Tambah Karyawan
         </Link>
+      </div>
+
+      <div className="mb-4">
+        <GroupFilter value={group} onChange={(v) => { setGroup(v); setPage(1); }} />
       </div>
 
       <DataTable columns={columns} rows={rows} loading={loading} emptyMessage="Belum ada data karyawan." />

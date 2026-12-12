@@ -9,6 +9,7 @@ router.use(requireAuth);
 router.get('/periods', h(c.listPeriods));
 router.post('/periods', requireRole('admin'), h(c.createPeriod));
 router.post('/periods/:periodId/run', requireRole('admin'), h(c.runPayroll));
+router.post('/periods/:periodId/cancel', requireRole('admin'), h(c.cancelPayroll));
 router.get('/periods/:periodId/runs', h(c.listPayrollRuns));
 router.get('/runs/:runId/payslip', h(c.downloadPayslip));
 

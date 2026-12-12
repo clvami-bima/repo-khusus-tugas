@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '../components/Layout/DashboardLayout';
 import StatCard from '../components/StatCard';
 import api from '../api/axios';
+import BudgetPanel from '../components/BudgetPanel';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 function formatCurrency(v) {
@@ -42,18 +43,15 @@ export default function Dashboard() {
               }
               accent="success"
             />
-            <StatCard
-              label="Total Tunjangan+Potongan"
-              value={formatCurrency(
-                Number(summary.payroll_summary.total_gross) - Number(summary.payroll_summary.total_net) + Number(summary.payroll_summary.total_deduction)
-              )}
-            />
+            <StatCard label="Total Potongan" value={formatCurrency(summary.payroll_summary.total_deduction)} sublabel="periode terakhir" />
             <StatCard
               label="Karyawan Diproses"
               value={summary.payroll_summary.employee_count}
               sublabel="pada periode payroll terakhir"
             />
           </div>
+
+          <BudgetPanel />
 
           <div className="bg-white rounded-xl border border-slate-200 p-5">
             <h2 className="text-sm font-semibold text-navy-900 mb-4">Karyawan per Departemen</h2>

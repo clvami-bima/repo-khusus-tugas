@@ -162,12 +162,18 @@ const links = [
   { to: '/employees', label: 'Karyawan', icon: icons.employees },
   { to: '/payroll', label: 'Proses Payroll', icon: icons.payroll },
   { to: '/attendance', label: 'Absensi Karyawan', icon: icons.attendance },
+  { to: '/qr-attendance', label: 'QR Absensi', icon: icons.attendance },
   { to: '/leave', label: 'Manajemen Cuti', icon: icons.leave },
   { to: '/reports', label: 'Laporan', icon: icons.reports },
   { to: '/master-data', label: 'Data Master', icon: icons.masterData },
+  { to: '/tickets', label: 'Lapor Admin', icon: icons.messages },
 ];
 
-const employeeLinks = [{ to: '/my-salary', label: 'Gaji Saya', icon: icons.payroll }];
+const employeeLinks = [
+  { to: '/my-salary', label: 'Gaji Saya', icon: icons.payroll },
+  { to: '/scan', label: 'Scan Absensi', icon: icons.attendance },
+  { to: '/tickets', label: 'Lapor Admin', icon: icons.messages },
+];
 
 export default function Sidebar() {
   const { user } = useAuth();
@@ -177,12 +183,14 @@ export default function Sidebar() {
 
       {/* HEADER SIDEBAR */}
       <div className="px-5 py-5 border-b border-navy-800">
-        <p className="text-white font-bold text-lg leading-tight">
-          {user?.role === 'employee' ? 'Portal Karyawan' : 'Admin Payroll'} 
-        </p>
+        <img
+          src="/logo-payroll-admin-dark.svg"
+          alt="Payroll Admin"
+          className="h-9 w-auto"
+        />
 
-        <p className="text-xs text-slate-400 mt-0.5">
-          Manajemen Gaji Karyawan
+        <p className="text-xs text-slate-400 mt-2">
+          {user?.role === 'employee' ? 'Portal Karyawan' : 'Manajemen Gaji Karyawan'}
         </p>
       </div>
 

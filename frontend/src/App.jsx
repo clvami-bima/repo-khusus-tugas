@@ -8,6 +8,9 @@ import Reports from './pages/Reports';
 import Leave from './pages/Leave';
 import Attendance from './pages/Attendance';
 import MasterData from './pages/MasterData';
+import QrAttendance from './pages/QrAttendance';
+import Scan from './pages/Scan';
+import Tickets from './pages/Tickets';
 import MySalary from './pages/MySalary';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
@@ -49,6 +52,9 @@ export default function App() {
         }
       />
 
+      <Route path="/scan" element={<ProtectedRoute><Scan /></ProtectedRoute>} />
+      <Route path="/tickets" element={<ProtectedRoute><Tickets /></ProtectedRoute>} />
+      <Route path="/qr-attendance" element={<Managed><QrAttendance /></Managed>} />
       <Route path="/employees" element={<Managed><Employees /></Managed>} />
       <Route path="/employees/:id" element={<Managed><EmployeeForm /></Managed>} />
       <Route path="/payroll" element={<Managed><PayrollRun /></Managed>} />

@@ -11,6 +11,7 @@ export const PERIOD_STATUS = {
   PROCESSING: 'processing',
   COMPLETED: 'completed',
   LOCKED: 'locked',
+  CANCELLED: 'cancelled',
 } as const;
 
 export async function createPeriod(month: number, year: number) {
@@ -43,6 +44,7 @@ export function listPeriods() {
 export async function runPayroll(periodId: number) {
   const period = await prisma.payrollPeriod.findUnique({ where: { id: periodId } });
   if (!period) throw notFound('Periode payroll tidak ditemukan.');
+  if (period.status === PERIOD_STATUS.LOCKED) throw badRequest('Periode sudah dikunci.');
 
   const results = await prisma.$transaction(
     async (tx) => {
@@ -55,6 +57,9 @@ export async function runPayroll(periodId: number) {
       const runs = [];
       for (const emp of employees) {
         const calc = calculateSalary(emp.base_salary, emp.salary_components);
+        if (calc.netSalary < 0) {
+          throw badRequest(`Potongan ${emp.name} melebihi gaji kotor. Periksa komponen gajinya.`);
+        }
         const values = {
           base_salary: emp.base_salary,
           total_allowance: calc.totalAllowance,
@@ -82,10 +87,24 @@ export async function runPayroll(periodId: number) {
   return { message: `Payroll berhasil dijalankan untuk ${results.length} karyawan.`, data: results };
 }
 
+// Pembatalan: slip periode ini dihapus, periode ditandai dibatalkan dan boleh diproses ulang.
+export async function cancelPayroll(periodId: number) {
+  return prisma.$transaction(async (tx) => {
+    // updateMany bersyarat: dua permintaan bersamaan hanya satu yang lolos.
+    const { count } = await tx.payrollPeriod.updateMany({
+      where: { id: periodId, status: PERIOD_STATUS.COMPLETED },
+      data: { status: PERIOD_STATUS.CANCELLED },
+    });
+    if (!count) throw badRequest('Hanya payroll berstatus Sukses yang bisa dibatalkan.');
+    const { count: removed } = await tx.payrollRun.deleteMany({ where: { period_id: periodId } });
+    return { message: `Payroll dibatalkan, ${removed} slip gaji dihapus.` };
+  });
+}
+
 export async function listPayrollRuns(periodId: number) {
   const rows = await prisma.payrollRun.findMany({
     where: { period_id: periodId },
-    include: { employee: { select: { name: true, employee_code: true, department: true } } },
+    include: { employee: { select: { name: true, employee_code: true, department: true, employee_group: true } } },
     orderBy: { employee: { name: 'asc' } },
   });
   return rows.map(({ employee, ...run }) => ({
@@ -93,6 +112,7 @@ export async function listPayrollRuns(periodId: number) {
     employee_name: employee.name,
     employee_code: employee.employee_code,
     department: employee.department,
+    employee_group: employee.employee_group,
   }));
 }
 

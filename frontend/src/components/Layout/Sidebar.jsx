@@ -162,12 +162,18 @@ const links = [
   { to: '/employees', label: 'Karyawan', icon: icons.employees },
   { to: '/payroll', label: 'Proses Payroll', icon: icons.payroll },
   { to: '/attendance', label: 'Absensi Karyawan', icon: icons.attendance },
+  { to: '/qr-attendance', label: 'QR Absensi', icon: icons.attendance },
   { to: '/leave', label: 'Manajemen Cuti', icon: icons.leave },
   { to: '/reports', label: 'Laporan', icon: icons.reports },
   { to: '/master-data', label: 'Data Master', icon: icons.masterData },
+  { to: '/tickets', label: 'Lapor Admin', icon: icons.messages },
 ];
 
-const employeeLinks = [{ to: '/my-salary', label: 'Gaji Saya', icon: icons.payroll }];
+const employeeLinks = [
+  { to: '/my-salary', label: 'Gaji Saya', icon: icons.payroll },
+  { to: '/scan', label: 'Scan Absensi', icon: icons.attendance },
+  { to: '/tickets', label: 'Lapor Admin', icon: icons.messages },
+];
 
 export default function Sidebar() {
   const { user } = useAuth();

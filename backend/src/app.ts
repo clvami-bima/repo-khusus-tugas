@@ -15,12 +15,15 @@ import payrollRoutes from './routes/payroll.routes';
 import positionRoutes from './routes/position.routes';
 import reportRoutes from './routes/report.routes';
 import salaryComponentRoutes from './routes/salaryComponent.routes';
+import { budgetRoutes, qrRoutes, ticketRoutes } from './routes/extra.routes';
 
 const app = express();
 
 // CORS dibatasi ke origin frontend yang dikonfigurasi -- bukan wildcard,
 // karena aplikasi ini menangani data gaji yang sensitif.
 app.use(cors({ origin: env.frontendUrl, credentials: true }));
+// Lampiran laporan dikirim base64, batasnya lebih besar. Harus sebelum parser umum.
+app.use('/api/tickets', requireAuth, express.json({ limit: '3mb' }));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => {
@@ -40,6 +43,9 @@ const staffOnly = [requireAuth, requireRole('admin', 'staff', 'hr')];
 
 app.use('/api/auth', authRoutes);
 app.use('/api/me', meRoutes);
+app.use('/api/qr', qrRoutes);
+app.use('/api/tickets', ticketRoutes);
+app.use('/api/budget', ...staffOnly, budgetRoutes);
 app.use('/api/employees', ...staffOnly, employeeRoutes);
 app.use('/api/hr', ...staffOnly, hrRoutes);
 app.use('/api/salary-components', ...staffOnly, salaryComponentRoutes);

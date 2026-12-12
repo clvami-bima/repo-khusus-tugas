@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '../components/Layout/DashboardLayout';
 import DataTable from '../components/DataTable';
 import api from '../api/axios';
+import GroupFilter from '../components/GroupFilter';
+import { useAuth } from '../context/AuthContext';
 
 function formatCurrency(v) {
   return 'Rp ' + Number(v || 0).toLocaleString('id-ID');
@@ -20,12 +22,19 @@ export default function PayrollRun() {
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState('');
 
+  const [group, setGroup] = useState('');
+  const isAdmin = useAuth().user?.role === 'admin';
+
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
 
   function fetchPeriods() {
-    api.get('/payroll/periods').then((res) => setPeriods(res.data));
+    api.get('/payroll/periods').then((res) => {
+      setPeriods(res.data);
+      // Perbarui juga periode terpilih agar statusnya tidak basi.
+      setSelectedPeriod((cur) => (cur ? res.data.find((p) => p.id === cur.id) || cur : cur));
+    });
   }
 
   useEffect(() => {
@@ -40,7 +49,7 @@ export default function PayrollRun() {
         .then((res) => setRuns(res.data))
         .finally(() => setLoading(false));
     }
-  }, [selectedPeriod]);
+  }, [selectedPeriod?.id]);
 
   async function handleCreatePeriod(e) {
     e.preventDefault();
@@ -61,6 +70,24 @@ export default function PayrollRun() {
       setMessage(data.message);
       const res = await api.get(`/payroll/periods/${selectedPeriod.id}/runs`);
       setRuns(res.data);
+      fetchPeriods();
+    } catch (err) {
+      setMessage(err.response?.data?.message || 'Gagal menjalankan payroll.');
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function handleCancelPayroll() {
+    if (!window.confirm('Batalkan payroll ini? Semua slip gaji periode ini akan dihapus.')) return;
+    setRunning(true);
+    try {
+      const { data } = await api.post(`/payroll/periods/${selectedPeriod.id}/cancel`);
+      setMessage(data.message);
+      setRuns([]);
+      fetchPeriods();
+    } catch (err) {
+      setMessage(err.response?.data?.message || 'Gagal membatalkan payroll.');
     } finally {
       setRunning(false);
     }
@@ -134,7 +161,7 @@ export default function PayrollRun() {
                 >
                   <span>{MONTHS[p.month - 1]} {p.year}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${selectedPeriod?.id === p.id ? 'bg-white/20' : 'bg-slate-100'}`}>
-                    {['completed', 'processed'].includes(p.status) ? 'Diproses' : 'Draft'}
+                    {({ completed: 'Sukses', locked: 'Sukses', cancelled: 'Dibatalkan', processing: 'Diproses' })[p.status] || 'Draft'}
                   </span>
                 </button>
               ))}
@@ -154,6 +181,12 @@ export default function PayrollRun() {
                     Menjalankan payroll akan menghitung gaji semua karyawan berstatus aktif.
                   </p>
                 </div>
+                <div className="flex gap-2">
+                {isAdmin && selectedPeriod.status === 'completed' && (
+                  <button onClick={handleCancelPayroll} disabled={running} className="px-4 py-2 border border-red-300 text-danger rounded-lg text-sm font-medium hover:bg-red-50 disabled:opacity-60">
+                    Batalkan Payroll
+                  </button>
+                )}
                 <button
                   onClick={handleRunPayroll}
                   disabled={running}
@@ -161,13 +194,16 @@ export default function PayrollRun() {
                 >
                   {running ? 'Memproses...' : 'Jalankan Payroll'}
                 </button>
+                </div>
               </div>
 
               {message && (
                 <p className="text-sm text-success bg-green-50 border border-green-100 rounded-lg px-3 py-2">{message}</p>
               )}
 
-              <DataTable columns={columns} rows={runs} loading={loading} emptyMessage="Payroll belum dijalankan untuk periode ini." />
+              <GroupFilter value={group} onChange={setGroup} />
+
+              <DataTable columns={columns} rows={runs.filter((r) => !group || r.employee_group === group)} loading={loading} emptyMessage="Payroll belum dijalankan untuk periode ini." />
             </>
           ) : (
             <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-400 text-sm">

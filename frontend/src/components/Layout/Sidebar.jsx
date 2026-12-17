@@ -2,6 +2,25 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 const icons = {
+  qrScan: (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+    </svg>
+  ),
   dashboard: (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -162,7 +181,7 @@ const links = [
   { to: '/employees', label: 'Karyawan', icon: icons.employees },
   { to: '/payroll', label: 'Proses Payroll', icon: icons.payroll },
   { to: '/attendance', label: 'Absensi Karyawan', icon: icons.attendance },
-  { to: '/qr-attendance', label: 'QR Absensi', icon: icons.attendance },
+  { to: '/qr-attendance', label: 'QR Absensi', icon: icons.qrScan },
   { to: '/leave', label: 'Manajemen Cuti', icon: icons.leave },
   { to: '/reports', label: 'Laporan', icon: icons.reports },
   { to: '/master-data', label: 'Data Master', icon: icons.masterData },
